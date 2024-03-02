@@ -1,59 +1,12 @@
 # node-signalr
 
 Get F1 SignalR client data
-
-## Example Data
-
--
-- [Markdown](https://github.com/documentationjs/documentation/blob/master/docs/NODE_API.md)
-- [JSON](https://documentation.js.org/html-example/index.json)
+- [Sample Data](https://github.com/Slick-Telemetry/node-signalr/blob/main/data/sampleData.js)
 
 
 ## User Guide
 
-Data is formatted in a specific way, because of this formatting we **strictly support .json & .txt files**
-Formats we have seen include:
-```
-{}
-
-{
-    C: string,
-    S: string,
-    M: [],
-}
-
-{
-    C: string,
-    G: string,
-    M: [] ||
-        {
-            H: string #hub
-            M: string #method,
-            A: {
-                category: string #topic
-                msg: any{} #msg data obj
-                dt: string #date time string
-            }[]
-    }[]
-}
-
-{
-    R: {}
-    I: string
-}
-```
-
-
-```
-{
-	H: The hub to invoke the method on
-	M: The method to invoke
-	A: The arguments to pass to the method
-	I: Client side id for the request/response
-}
-```
-
-Clone this repo locally for use
+Clone this repo for local use
 
 ```sh
 git@github.com:Slick-Telemetry/node-signalr.git
@@ -97,7 +50,7 @@ We have two config settings one for *streaming* data the other for *parsing* dat
 - Streaming topics are for what data you want to receive from F1
 - Parsing topics are for what data you want to explore
 
-Unless you are low are storage we recommend maintaining all streaming topics and filtering topics through parsing
+Unless you are low on storage, we recommend maintaining all streaming topics and filtering topics through parsing
 
 ```
 topics: [
@@ -122,19 +75,67 @@ topics: [
 
 ### Timeout - Streaming only
 
+`timeout: 60000`
+
 - Timeout the time between messages before the client with shutdown streaming
 - The timeout is represented in **milliseconds**
 - If timeout is left null or undefined the stream will continue infinity
 
-`timeout: 60000`
 
 ### Files - Parse only
+
+`files: [],`
 
 - This is an alternative to including the your files in the terminal command
 - If bash command has filename values, the config files are omitted
 - Provide a list of file names, make sure file names are strings, have quotes around them
 
-`files: [],`
+## Data Insights
+
+**Stream socket format**
+```
+{
+	H: The hub to invoke the method on
+	M: The method to invoke
+	A: The arguments to pass to the method
+	I: Client side id for the request/response
+}
+```
+
+**Possible Data Formats**
+
+Data is formatted in a specific way, because of this formatting we **strictly support .json & .txt files**
+
+Formats we have seen include:
+```
+{}
+
+{
+    C: string,
+    S: string,
+    M: [],
+}
+
+{
+    C: string,
+    G: string,
+    M: [] ||
+        {
+            H: string #hub
+            M: string #method,
+            A: {
+                category: string #topic
+                msg: any{} #msg data obj
+                dt: string #date time string
+            }[]
+    }[]
+}
+
+{
+    R: {}
+    I: string
+}
+```
 
 ## References:
 
