@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "type": "module",
-  "main": "index.js",
+  "main": "stream.js",
   "scripts": {
-    "stream": "node index.js",
-    "data": "node parseData.js"
+    "stream": "node stream.js",
+    "parse": "node parseData.js"
   },
   "keywords": [],
   "author": "",
