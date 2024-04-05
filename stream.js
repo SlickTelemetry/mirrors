@@ -5,6 +5,7 @@ import { stream as config } from "./config.js";
 
 const filepathDate = new Date().toISOString().split("T")[0].replace(/-/g, "");
 const folderPath = "./data";
+const fileInterval = 1000 * 60 * 5; // 5 minutes
 let fileStream, socket, lastMsg, filepath;
 
 
@@ -130,15 +131,23 @@ async function createFilepath() {
 }
 
 async function main() {
-    // Create folder and filepath name
-    createFilepath();
 
-    // Create file stream
-    fileStream = fs.createWriteStream(filepath, { flag: "wx" });
-    // Start json with [
-    fileStream.write("[");
 
-    createWebSocketConnection();
+        console.log("new file and stream...");
+
+        if (fileStream) {
+            await closeStream();
+        }
+
+        // Create folder and filepath name
+        createFilepath();
+
+        // Create file stream
+        fileStream = fs.createWriteStream(filepath, { flag: "wx" });
+        // Start json with [
+            fileStream.write("[");
+
+            createWebSocketConnection();
 }
 
 async function closeStream() {
@@ -177,4 +186,8 @@ async function killGracefully() {
 process.once("SIGTERM", killGracefully);
 process.once("SIGINT", killGracefully);
 
+
+
 main();
+
+setInterval(main, fileInterval);
