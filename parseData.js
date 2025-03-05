@@ -1,6 +1,7 @@
 import sampleData from "./data/sampleData.js";
 import { parse as config } from "./config.js";
 import fs from "fs";
+import zlib from 'zlib'
 import { stringify } from "querystring";
 
 const track_status_mapping = {
@@ -12,6 +13,50 @@ const track_status_mapping = {
     VSCEnding: "7",
 };
 
+
+function decodeAndParse(text, type) {
+    // Step 1: Base64 decode
+    let buffer = Buffer.from(text, 'base64');
+
+    // Step 2: Decompress using raw DEFLATE (equivalent to -zlib.MAX_WBITS in Python)
+    let decompressed = zlib.inflateRawSync(buffer);
+
+    // Step 3: Convert to UTF-8 while handling UTF-8 BOM
+    let decodedText = decompressed.toString('utf-8').replace(/^\uFEFF/, '');
+
+    // Step 4: Parse (assuming it's JSON, adjust as needed)
+    const dataObj = JSON.parse(decodedText);
+
+    // return decodedText
+
+    if (type === "position") {
+        return dataObj.Position.map((positionArray) => {
+            return Object.keys(positionArray["Entries"]).map((drv) => ({
+                [drv]: {
+                x: positionArray["Entries"][drv]["X"],
+                y: positionArray["Entries"][drv]["Y"],
+                z: positionArray["Entries"][drv]["Z"],
+                status: positionArray["Entries"][drv]["Status"],
+                },
+            }));
+        });
+    }
+
+    if (type === "car") {
+        return dataObj.Entries.map((entry) => {
+            return Object.keys(entry.Cars).map((drv) => ({
+                [drv]: {
+                rpm: entry["Cars"][drv]["Channels"]["0"],
+                speed: entry["Cars"][drv]["Channels"]["2"],
+                ngear: entry["Cars"][drv]["Channels"]["3"],
+                throttle: entry["Cars"][drv]["Channels"]["4"],
+                brake: entry["Cars"][drv]["Channels"]["5"],
+                drs: entry["Cars"][drv]["Channels"]["45"],
+                },
+            }));
+        });
+    }
+}
 
 const formatLiveStreamData = (fileData) => {
     // TODO:  handle duplicates
@@ -25,7 +70,7 @@ const formatLiveStreamData = (fileData) => {
 
         // ? R value might be results
         if (data.R) {
-            console.log("Results? -", JSON.stringify(data.R));
+            // console.log("Results? -", JSON.stringify(data.R));
         }
 
         // Data message from singalR client and content isn't empty
@@ -37,7 +82,16 @@ const formatLiveStreamData = (fileData) => {
 
                     // todo: modify dt to time-difference from start of session
                     // *** this is deconstructed in order to find time differnce
-                    const [cat, msg, dt] = m.A;
+                    let [cat, msg, dt] = m.A;
+
+
+                    if (cat === 'CarData.z') {
+                        msg =  decodeAndParse(msg, 'car')
+                    }
+
+                    if (cat === 'Position.z') {
+                        msg = decodeAndParse(msg, 'position')
+                    }
 
                     // Parse Message
                     translateMsg([cat, msg, dt]);
@@ -47,7 +101,8 @@ const formatLiveStreamData = (fileData) => {
     });
 
     // Todo: write to a json file
-    console.log("data", JSON.stringify(config.data));
+    fs.writeFileSync('./data/parserTest.json', JSON.stringify(config.data))
+    // console.log("data", JSON.stringify(config.data));
 };
 
 const translateMsg = (data) => {

@@ -1,3 +1,11 @@
+# Data files
+!data/sampleData.js
+data/*
+
+# Ignore typescript
+*.ts
+
+
 # Logs
 logs
 *.log
